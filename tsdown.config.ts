@@ -1,10 +1,8 @@
 /**
  * Two-target build:
  * - the Node host half (`lib/index.js`), a normal ESM bundle;
- * - the browser client half (`lib/client.js`), a CJS module wrapped in the
- *   dsh module-loader factory, with only platform modules kept external and
- *   everything else (a2ui, recharts, valuz core) inlined; CSS is injected as
- *   a `<style data-plugin>` at factory execution.
+ * - the browser registration module and its on-demand surface chunk. The
+ *   chunk inlines A2UI and its styles and uses the shell's React runtime.
  *
  * `prepare` runs this after a git install, self-contained: the `@valuz/*`
  * packages install from npm like any dependency, so a consumer needs no
@@ -87,29 +85,31 @@ const host: UserConfig = {
   clean: true,
 }
 
-const client: UserConfig = {
-  entry: { client: 'src/client/index.tsx' },
-  outDir: 'lib',
-  format: 'cjs',
-  platform: 'browser',
-  target: 'es2022',
-  dts: false,
-  sourcemap: false,
-  clean: false,
-  external: CLIENT_EXTERNALS,
-  noExternal: (id: string) => (CLIENT_EXTERNALS.includes(id) ? undefined : true),
-  define: {
-    'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
-    'import.meta.env.MODE': JSON.stringify(process.env.NODE_ENV ?? 'production'),
-    'import.meta.env': JSON.stringify({ MODE: process.env.NODE_ENV ?? 'production' }),
-  },
-  plugins: [cssPlugin],
-  outputOptions: {
-    entryFileNames: 'client.js',
-    banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(PLUGIN_ID)}, factory: (require) => {`,
-    footer: 'return module.exports; } });',
-    intro: 'var module = { exports: {} }; var exports = module.exports;',
-  },
+function browserBundle(entry: string, name: string, chunk = false): UserConfig {
+  return {
+    entry: { [name]: entry },
+    outDir: 'lib',
+    format: 'cjs',
+    platform: 'browser',
+    target: 'es2022',
+    dts: false,
+    sourcemap: false,
+    clean: false,
+    external: CLIENT_EXTERNALS,
+    noExternal: (id: string) => (CLIENT_EXTERNALS.includes(id) ? undefined : true),
+    define: {
+      'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV ?? 'production'),
+      'import.meta.env.MODE': JSON.stringify(process.env.NODE_ENV ?? 'production'),
+      'import.meta.env': JSON.stringify({ MODE: process.env.NODE_ENV ?? 'production' }),
+    },
+    plugins: [cssPlugin],
+    outputOptions: {
+      entryFileNames: name + '.js',
+      banner: `window.__ModuleLoader__.load({ id: ${JSON.stringify(PLUGIN_ID)}, ${chunk ? `chunk: ${JSON.stringify(name + '.js')}, ` : ''}factory: (require) => {`,
+      footer: 'return module.exports; } });',
+      intro: 'var module = { exports: {} }; var exports = module.exports;',
+    },
+  }
 }
 
-export default defineConfig([host, client])
+export default defineConfig([host, browserBundle('src/client/index.tsx', 'client'), browserBundle('src/client/renderer.ts', 'client.surface', true)])

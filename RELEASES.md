@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 0.2.6
+
+- Load the A2UI renderer and its stylesheet when a generated surface is first displayed. Ordinary turns and collapsed references load only the plugin registration and local styles.
+- 首次展示生成界面时加载 A2UI 渲染器及样式。普通回合和已折叠的引用只加载插件注册及局部样式。
+
 ### 0.2.5
 
 - Admit the source-Web host's exact Cordis 4.0.6-alpha.2 peer while retaining the existing 4.1 range. Keep the tool and renderer unchanged; verify them against the declared current Core source.

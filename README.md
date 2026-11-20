@@ -2,6 +2,10 @@
 
 ## Maintained fork / 维护分支
 
+Version 0.2.6 registers the Conversation node and slots at startup. When a live or settled surface is displayed, the maintained source-Web host loads the A2UI renderer and its stylesheet from the plugin's revisioned `lib/client.surface.js`. Verify this file alongside `lib/index.js` and `lib/client.js` after Git installation.
+
+0.2.6 在启动时注册会话节点和插槽。首次展示生成中的界面或已完成的卡片时，源码 Web 宿主按插件版本加载 `lib/client.surface.js` 中的 A2UI 渲染器及样式。Git 安装后请同时核对该文件、`lib/index.js` 和 `lib/client.js`。
+
 Version 0.2.5 also admits the maintained source-Web host's exact Cordis 4.0.6-alpha.2 dependency. Its production code is unchanged from 0.2.4. Git installations require approval for the exact archive's `prepare` build; skipping that build leaves the declared Host and Client entry files absent. Verify both built files and the `generate_ui` tool after installation.
 
 0.2.5 补充接纳维护中源码 Web 宿主的精确 Cordis 4.0.6-alpha.2 依赖，生产代码沿用 0.2.4。Git 安装必须批准该固定归档的 `prepare` 构建；跳过构建会缺少声明的宿主与客户端入口文件。安装后须核对两个编译文件及 `generate_ui` 工具实际生效。

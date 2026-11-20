@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { GenuiSurface, GenuiTurnSurfaces, latestRevisions } from '../../src/client/GenuiSurface.tsx'
+import { A2UIRenderer } from '../../src/client/renderer.ts'
 import { en } from '../../src/client/locales.ts'
 import type { GenuiSurfaceChatData } from '../../src/client/node.ts'
 
@@ -22,13 +23,17 @@ function data(overrides: Partial<GenuiSurfaceChatData> = {}): GenuiSurfaceChatDa
   return { surfaceId: 'call-1', document: DOC, status: 'success', componentNames: ['Stack', 'Button'], warningCount: 0, ...overrides }
 }
 
+const loadRenderer = vi.hoisted(() => vi.fn<() => Promise<{ default: typeof A2UIRenderer }>>())
+vi.mock('../../src/client/renderer-loader.ts', () => ({ loadSurfaceRenderer: loadRenderer }))
+
 const originalScroll = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
 const scrollIntoView = vi.fn()
 beforeAll(() => {
+  loadRenderer.mockResolvedValue({ default: A2UIRenderer })
   // jsdom has no layout scrolling; the renderer still calls the browser API.
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView })
 })
-afterEach(() => { cleanup(); scrollIntoView.mockClear() })
+afterEach(() => { cleanup(); scrollIntoView.mockClear(); loadRenderer.mockClear() })
 afterAll(() => {
   if (originalScroll) Object.defineProperty(Element.prototype, 'scrollIntoView', originalScroll)
   else Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
@@ -42,10 +47,10 @@ describe('GenuiSurface (process node)', () => {
     return render(<GenuiSurface {...props} />)
   }
 
-  it('renders the surface while the turn runs and routes a click to sendAction', () => {
+  it('renders the surface while the turn runs and routes a click to sendAction', async () => {
     const sendAction = vi.fn()
     draw(data(), 'open', sendAction)
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Refresh' }))
     expect(sendAction).toHaveBeenCalledWith({ surfaceId: 'call-1', name: 'refresh', component: 'go', context: { range: '7d' } })
   })
 
@@ -58,13 +63,14 @@ describe('GenuiSurface (process node)', () => {
     draw(data({ title: 'Sales' }), 'closed')
     expect(screen.getByText('Generated UI: Sales (shown at the end of this turn)')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
+    expect(loadRenderer).not.toHaveBeenCalled()
   })
 
-  it('keeps an unsettled surface in place after the turn ended', () => {
+  it('keeps an unsettled surface in place after the turn ended', async () => {
     const { container } = draw(data({ status: 'running' }), 'closed')
     expect(container.querySelector('[data-genui-surface="call-1"]')).not.toBeNull()
     expect(screen.queryByText(/shown at the end of this turn/)).toBeNull()
-    expect(scrollIntoView).toHaveBeenCalled()
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalled())
   })
 })
 
@@ -85,6 +91,7 @@ describe('GenuiTurnSurfaces (turn tail)', () => {
   it('renders nothing for a turn without settled surfaces', () => {
     expect(draw([]).container.innerHTML).toBe('')
     expect(draw(undefined).container.innerHTML).toBe('')
+    expect(loadRenderer).not.toHaveBeenCalled()
   })
 })
 

@@ -7,10 +7,9 @@
  * @module @valuz/dsh-valuz-genui/client/GenuiSurface
  */
 
-import { Component, type ErrorInfo, type ReactNode, useEffect, useState } from 'react'
-import { A2UIRenderer } from '@valuz/a2ui/react'
+import { Component, type ErrorInfo, lazy, type ReactNode, Suspense, useEffect, useState } from 'react'
+import { loadSurfaceRenderer } from './renderer-loader.ts'
 import type { A2uiClientAction } from '@valuz/a2ui'
-import '@valuz/a2ui/styles.css'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { ConversationLocation } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
@@ -72,6 +71,7 @@ interface SurfaceViewProps extends GenuiSurfaceInjected {
 
 /** Draw one surface document. */
 function SurfaceView({ data, sendAction, colorScheme, t }: SurfaceViewProps): ReactNode {
+  const [A2UIRenderer] = useState(() => lazy(loadSurfaceRenderer))
   const [theme, setTheme] = useState(colorScheme)
   useEffect(() => setTheme(colorScheme), [colorScheme])
 
@@ -87,7 +87,9 @@ function SurfaceView({ data, sendAction, colorScheme, t }: SurfaceViewProps): Re
   return (
     <div className={css.root} data-genui-surface={data.surfaceId}>
       <SurfaceErrorBoundary message={t('surface.renderFailed')}>
-        <A2UIRenderer body={data.document} status={data.status} theme={theme} onAction={onAction} />
+        <Suspense fallback={null}>
+          <A2UIRenderer body={data.document} status={data.status} theme={theme} onAction={onAction} />
+        </Suspense>
       </SurfaceErrorBoundary>
       {data.warningCount > 0
         ? <div className={css.warning}>{t('surface.dropped', { count: String(data.warningCount) })}</div>

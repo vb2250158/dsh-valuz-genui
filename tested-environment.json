@@ -1,19 +1,21 @@
 {
   "schemaVersion": 1,
   "candidate": {
-    "pluginVersion": "0.2.5",
+    "pluginVersion": "0.2.6",
     "coreVersion": "0.2.2-alpha.3",
-    "coreRevision": "3b0c646a175458e02743db1053f43fd34bad15b7",
+    "coreRevision": "a6ba74601ec6dd201edfac47100b07e95545c69c",
     "cordis": "4.0.6-alpha.2",
     "mode": "source-web",
-    "status": "Source tests, Host/Client typechecks and both plugin bundles verified against the declared current Core; candidate combination and formal installation remain separate",
+    "status": "Source tests, Host and Client typechecks, build and isolated Chromium rendering passed. The browser fixture uses the declared Core client module system.",
     "testEvidence": {
       "tests": 40,
       "nativeToolBatchExecutor": true,
       "hostTypecheck": true,
       "clientTypecheck": true,
       "coreSourceAliases": true,
-      "hostAndClientBundles": true
+      "hostAndClientBundles": true,
+      "revisionedSurfaceChunk": true,
+      "browserActionAndStyles": true
     }
   },
   "runtime": {
@@ -27,7 +29,7 @@
     "otherProducts": false
   },
   "formal": {
-    "pluginVersion": "0.2.3",
-    "status": "Previous installed baseline; this candidate has not been installed by its source owner"
+    "pluginVersion": "0.2.5",
+    "status": "Installed baseline at candidate validation"
   }
 }
