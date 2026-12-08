@@ -10,11 +10,13 @@
  */
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { basename, dirname, resolve as resolvePath } from 'node:path'
+import { basename, dirname, relative, resolve as resolvePath } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type UserConfig } from 'tsdown'
 import { bundle, transform } from 'lightningcss'
 
 const resolve = createRequire(import.meta.url).resolve
+const projectDir = dirname(fileURLToPath(import.meta.url))
 
 const PLUGIN_ID = '@valuz/dsh-valuz-genui'
 
@@ -34,6 +36,7 @@ const CLIENT_EXTERNALS = [
 
 const CSS_VIRTUAL_PREFIX = '\0genui-css:'
 const CSS_VIRTUAL_SUFFIX = '.mjs'
+const cssFiles = new Map<string, string>()
 
 /** Compile a `.module.css` / `.css` import into an injecting module. */
 const cssPlugin = {
@@ -42,23 +45,30 @@ const cssPlugin = {
     if (!source.endsWith('.css')) return null
     // Bare specifiers (`@valuz/a2ui/styles.css`) go through the package
     // exports map; relative ones resolve against the importer.
-    const abs = importer !== undefined && source.startsWith('.')
+    const isRelative = importer !== undefined && source.startsWith('.')
+    const file = isRelative
       ? resolvePath(dirname(importer), source)
       : resolve(source)
-    return CSS_VIRTUAL_PREFIX + abs + CSS_VIRTUAL_SUFFIX
+    // Build output exposes virtual IDs and CSS Modules hash their filenames.
+    const filename = isRelative ? relative(projectDir, file).replaceAll('\\', '/') : source
+    const id = CSS_VIRTUAL_PREFIX + filename + CSS_VIRTUAL_SUFFIX
+    cssFiles.set(id, file)
+    return id
   },
   async load(id: string): Promise<string | null> {
-    if (!id.startsWith(CSS_VIRTUAL_PREFIX)) return null
-    const file = id.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)
+    const file = cssFiles.get(id)
+    if (file === undefined) return null
+    const filename = id.slice(CSS_VIRTUAL_PREFIX.length, -CSS_VIRTUAL_SUFFIX.length)
     const isModule = file.endsWith('.module.css')
     // Plain CSS may `@import` sibling files (the A2UI styles.css pulls in the
     // theme tokens and per-component sheets); bundle() inlines them from disk.
     // CSS Modules stay a single-file transform so the hashed class map is exact.
     const { code, exports: cssExports } = isModule
-      ? transform({ filename: file, code: await readFile(file), cssModules: { pattern: '[hash]_[local]' }, minify: true })
+      ? transform({ filename, code: await readFile(file), cssModules: { pattern: '[hash]_[local]' }, minify: true })
       : bundle({ filename: file, minify: true })
     const classMap: Record<string, string> = {}
-    for (const [local, exp] of Object.entries(cssExports ?? {})) classMap[local] = exp.name
+    const classes = Object.entries(cssExports ?? {}).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+    for (const [local, exp] of classes) classMap[local] = exp.name
     return [
       `const css = ${JSON.stringify(code.toString())};`,
       `const tagId = ${JSON.stringify(`${PLUGIN_ID}/${basename(file)}`)};`,

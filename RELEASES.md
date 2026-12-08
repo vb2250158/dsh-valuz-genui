@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 0.2.8
+
+- Make browser bundles reproducible across build directories and keep local paths out of generated CSS modules. A2UI still loads its bundled stylesheet with the renderer.
+- 浏览器产物在不同构建目录保持一致，生成的 CSS 模块不包含本机路径。A2UI 的样式仍随渲染器加载。
+
 ### 0.2.7
 
 - Retry the renderer chunk once if loading fails, including when opening a saved card. A second failure still shows the card error.

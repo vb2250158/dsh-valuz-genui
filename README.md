@@ -2,6 +2,10 @@
 
 ## Maintained fork / 维护分支
 
+Version 0.2.8 produces the same browser bundles in different installation directories.
+
+0.2.8 在不同安装目录中生成字节一致的浏览器产物。
+
 Version 0.2.7 retries the on-demand renderer chunk once after a failed load.
 
 0.2.7 会在首次加载渲染资源失败后自动重试一次。
