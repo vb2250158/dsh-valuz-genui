@@ -2,6 +2,10 @@
 
 ## Maintained fork / 维护分支
 
+Version 0.2.7 retries the on-demand renderer chunk once after a failed load.
+
+0.2.7 会在首次加载渲染资源失败后自动重试一次。
+
 Version 0.2.6 registers the Conversation node and slots at startup. When a live or settled surface is displayed, the maintained source-Web host loads the A2UI renderer and its stylesheet from the plugin's revisioned `lib/client.surface.js`. Verify this file alongside `lib/index.js` and `lib/client.js` after Git installation.
 
 0.2.6 在启动时注册会话节点和插槽。首次展示生成中的界面或已完成的卡片时，源码 Web 宿主按插件版本加载 `lib/client.surface.js` 中的 A2UI 渲染器及样式。Git 安装后请同时核对该文件、`lib/index.js` 和 `lib/client.js`。

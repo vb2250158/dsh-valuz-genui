@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 0.2.7
+
+- Retry the renderer chunk once if loading fails, including when opening a saved card. A second failure still shows the card error.
+- 渲染资源加载失败时自动重试一次，适用于新卡片和会话历史。再次失败时显示卡片错误。
+
 ### 0.2.6
 
 - Load the A2UI renderer and its stylesheet when a generated surface is first displayed. Ordinary turns and collapsed references load only the plugin registration and local styles.
