@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "candidate": {
-    "pluginVersion": "0.2.6",
-    "coreVersion": "0.2.2-alpha.3",
-    "coreRevision": "a6ba74601ec6dd201edfac47100b07e95545c69c",
-    "cordis": "4.0.6-alpha.2",
+    "pluginVersion": "0.2.9",
+    "coreVersion": "0.3.0-rc.2",
+    "coreRevision": "c2cdf419bb3a33e21dccc0879a1072cc2f5e9ac1",
+    "cordis": "4.2.0",
     "mode": "source-web",
-    "status": "Source tests, Host and Client typechecks, build and isolated Chromium rendering passed. The browser fixture uses the declared Core client module system.",
+    "status": "Windows source Web with the packaged Host and client modules. The browser fixture exercises the active Core client module system.",
     "testEvidence": {
-      "tests": 40,
+      "tests": 41,
       "nativeToolBatchExecutor": true,
       "hostTypecheck": true,
       "clientTypecheck": true,
@@ -21,7 +21,7 @@
   "runtime": {
     "platform": "win32",
     "arch": "x64",
-    "node": "24.15.0",
+    "node": "24.22.3",
     "pnpm": "11.28.5"
   },
   "scope": {

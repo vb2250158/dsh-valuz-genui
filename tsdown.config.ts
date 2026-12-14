@@ -1,6 +1,6 @@
 /**
  * Two-target build:
- * - the Node host half (`lib/index.js`), a normal ESM bundle;
+ * - the Node host half (`lib/index.js`), with the Valuz catalog and stream code inlined;
  * - the browser registration module and its on-demand surface chunk. The
  *   chunk inlines A2UI and its styles and uses the shell's React runtime.
  *
@@ -89,6 +89,7 @@ const host: UserConfig = {
   outDir: 'lib',
   format: ['esm'],
   platform: 'node',
+  deps: { alwaysBundle: [/^@valuz\//] },
   target: 'es2022',
   fixedExtension: false,
   dts: false,

@@ -2,9 +2,9 @@
 
 ## Maintained fork / 维护分支
 
-Version 0.2.8 produces the same browser bundles in different installation directories.
+Version 0.2.9 targets DSH 0.3.0-rc.2 source Web. The build inlines the fixed Valuz dependencies in the Host and browser bundles. The Markdown adapter follows the A2UI Web Core version used by the renderer.
 
-0.2.8 在不同安装目录中生成字节一致的浏览器产物。
+0.2.9 面向 DSH 0.3.0-rc.2 源码 Web。宿主和浏览器产物内联固定的 Valuz 依赖，Markdown 适配器与渲染器使用的 A2UI Web Core 版本匹配。
 
 Version 0.2.7 retries the on-demand renderer chunk once after a failed load.
 
@@ -70,11 +70,11 @@ Then restart `dsh web` and hard-refresh. Ask the model for a chart or dashboard 
 
 ### Local development
 
-The generation core and renderer come from npm (`@valuz/genui-core`, `@valuz/a2ui`, from [valuz-ai/valuz-genui](https://github.com/valuz-ai/valuz-genui)); the client bundle inlines them at build time:
+The generation core and renderer come from npm (`@valuz/genui-core`, `@valuz/a2ui`, from [valuz-ai/valuz-genui](https://github.com/valuz-ai/valuz-genui)). Install the frozen build dependencies before rebuilding the Host and browser bundles:
 
 ```sh
 git clone https://github.com/valuz-ai/dsh-valuz-genui.git
-cd dsh-valuz-genui && pnpm install && pnpm run check
+cd dsh-valuz-genui && pnpm install --frozen-lockfile && pnpm run check
 # install into a profile (rebuild lib/ first with pnpm run build)
 dsh plugin --profile web add /absolute/path/to/dsh-valuz-genui
 ```

@@ -7,6 +7,9 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@valuz/a2ui@0.1.0'
   - '@valuz/genui-core@0.1.0'
+overrides:
+  # React 0.10 accepts any Markdown adapter, but its Web Core is 0.10.
+  '@a2ui/react@0.10.2>@a2ui/markdown-it': 0.1.1
 peerDependencyRules:
   allowedVersions:
     # @a2ui/react declares react ^19 but uses only React-18 APIs; dsh's client platform is React 18.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 0.2.9
+
+- Admit DSH 0.3.0-rc.2 and Cordis 4.2.0. Build the Host and browser from the same fixed Valuz dependency graph, with the Markdown adapter compatible with A2UI Web Core 0.10.
+- 支持 DSH 0.3.0-rc.2 与 Cordis 4.2.0。宿主与浏览器使用同一套固定 Valuz 构建依赖，Markdown 适配器与 A2UI Web Core 0.10 匹配。
+
 ### 0.2.8
 
 - Make browser bundles reproducible across build directories and keep local paths out of generated CSS modules. A2UI still loads its bundled stylesheet with the renderer.
