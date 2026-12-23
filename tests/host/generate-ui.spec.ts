@@ -8,7 +8,9 @@ import { Context } from '@deepseek-ai/cordis'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import SkillRuntime from '@deepseek-ai/dsh-skill'
 import { SUPPORTED_CATALOG_ID } from '@valuz/genui-core'
 import * as Genui from '../../src/index.ts'
@@ -21,12 +23,19 @@ const TITLE = { version: 'v0.9.1', updateComponents: { surfaceId: 'main', compon
 const contexts: Context[] = []
 afterEach(async () => { await Promise.all(contexts.splice(0).map((ctx) => ctx.fiber.dispose())) })
 
-async function mount(config?: Genui.Config, withSkills = false) {
+async function createToolContext() {
   const ctx = new Context()
   contexts.push(ctx)
+  await ctx.plugin(PersistedSessionDataService)
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt)
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
+  return ctx
+}
+
+async function mount(config?: Genui.Config, withSkills = false) {
+  const ctx = await createToolContext()
   if (withSkills) await ctx.plugin(SkillRuntime)
   const fiber = await ctx.plugin(Genui, config)
   return { ctx, fiber }
@@ -48,7 +57,7 @@ const text = (result: { content: { type: string; text?: string }[] }) =>
 describe('generate_ui', () => {
   it('registers the tool and teaches A2UI in the system prompt (no LLM inject)', async () => {
     const { ctx } = await mount()
-    expect(ctx.tools.schemas().map((s) => s.name)).toContain('generate_ui')
+    expect(ctx.tools.getAll().map((tool) => tool.name)).toContain('generate_ui')
     expect(Genui.inject).not.toContain('llm')
     const assembly = JSON.stringify(await ctx.systemPrompt.assemble())
     expect(assembly).toContain('generate_ui')
@@ -124,10 +133,7 @@ describe('generate_ui', () => {
   })
 
   it('fails loud on invalid configuration', async () => {
-    const ctx = new Context()
-    contexts.push(ctx)
-    await ctx.plugin(SystemPrompt)
-    await ctx.plugin(ToolRuntime)
+    const ctx = await createToolContext()
     await expect(ctx.plugin(Genui, { maxDocumentBytes: 0 })).rejects.toThrow('maxDocumentBytes must be a positive integer')
   })
 
