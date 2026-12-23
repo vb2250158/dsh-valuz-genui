@@ -2,9 +2,9 @@
 
 ## Maintained fork / 维护分支
 
-Version 0.2.9 targets DSH 0.3.0-rc.2 source Web. The build inlines the fixed Valuz dependencies in the Host and browser bundles. The Markdown adapter follows the A2UI Web Core version used by the renderer.
+Version 0.2.10 targets DSH 0.4.0-alpha.1 source Web. The build inlines the fixed Valuz dependencies in the Host and browser bundles. The Markdown adapter follows the A2UI Web Core version used by the renderer.
 
-0.2.9 面向 DSH 0.3.0-rc.2 源码 Web。宿主和浏览器产物内联固定的 Valuz 依赖，Markdown 适配器与渲染器使用的 A2UI Web Core 版本匹配。
+0.2.10 面向 DSH 0.4.0-alpha.1 源码 Web。宿主和浏览器产物内联固定的 Valuz 依赖，Markdown 适配器与渲染器使用的 A2UI Web Core 版本匹配。
 
 Version 0.2.7 retries the on-demand renderer chunk once after a failed load.
 

@@ -1,6 +1,28 @@
 {
   "schemaVersion": 1,
   "candidate": {
+    "pluginVersion": "0.2.10",
+    "coreVersion": "0.4.0-alpha.1",
+    "cordis": "4.2.2-alpha.1",
+    "mode": "source-web",
+    "status": "Windows source Web compatibility target. Deployment is verified separately.",
+    "coreRevision": "c6539ebc8944965a06ebcc78df817f79feaea9fb"
+  },
+  "runtime": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "24.22.3",
+    "pnpm": "11.28.5"
+  },
+  "scope": {
+    "compatibilityMatrix": false,
+    "otherProducts": false
+  },
+  "formal": {
+    "pluginVersion": "0.2.5",
+    "status": "Installed baseline at candidate validation"
+  },
+  "previousCandidate": {
     "pluginVersion": "0.2.9",
     "coreVersion": "0.3.0-rc.2",
     "coreRevision": "c2cdf419bb3a33e21dccc0879a1072cc2f5e9ac1",
@@ -17,19 +39,5 @@
       "revisionedSurfaceChunk": true,
       "browserActionAndStyles": true
     }
-  },
-  "runtime": {
-    "platform": "win32",
-    "arch": "x64",
-    "node": "24.22.3",
-    "pnpm": "11.28.5"
-  },
-  "scope": {
-    "compatibilityMatrix": false,
-    "otherProducts": false
-  },
-  "formal": {
-    "pluginVersion": "0.2.5",
-    "status": "Installed baseline at candidate validation"
   }
 }
